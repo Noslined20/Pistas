@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Para mi Princesa Anel ❤️</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.2/dist/mindar-image-aframe.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* === ESTILOS PARA CELULAR (Mobile Friendly) === */
+        body { 
+            margin: 0; 
+            font-family: 'Nunito', sans-serif; 
+            overflow: hidden; /* Evita scroll en la cámara */
+            background: linear-gradient(180deg, #ffdde1 0%, #ee9ca7 100%); /* Degradado suave */
+        }
+        
+        /* Contenedor principal de pantallas (Full Screen) */
+        .pantalla {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: rgba(255, 255, 255, 0.95); /* Fondo casi sólido para lectura */
+            z-index: 999; text-align: center; padding: 20px; box-sizing: border-box;
+            transition: opacity 0.6s ease-out;
+        }
+
+        .oculto { opacity: 0; pointer-events: none; display: none !important; }
+
+        /* Tipografía Romántica */
+        h1 { 
+            font-family: 'Great Vibes', cursive; 
+            font-size: 3.5rem; /* Grande para leerse bien */
+            color: #d6336c; /* Rosa fuerte */
+            margin: 0 0 15px 0;
+            line-height: 1.1;
+            text-shadow: 2px 2px 0px rgba(255, 200, 200, 0.5);
+        }
+        
+        p { 
+            font-size: 1.1rem; color: #664d4d; margin-bottom: 30px; line-height: 1.5;
+        }
+
+        /* Botones estilo "Dulce" */
+        .btn-lindo {
+            background: linear-gradient(90deg, #ff758c 0%, #ff7eb3 100%);
+            border: none; padding: 16px 32px; color: white;
+            font-size: 1.1rem; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 117, 140, 0.4);
+            font-weight: bold; width: 80%; max-width: 300px;
+            transition: transform 0.1s;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .btn-lindo:active { transform: scale(0.96); }
+
+        /* Input del Código */
+        .codigo-input {
+            background: #fff0f3; border: 3px solid #ff758c;
+            color: #d6336c; padding: 15px; font-size: 2.2rem;
+            text-align: center; border-radius: 20px; width: 180px;
+            letter-spacing: 10px; outline: none; margin-bottom: 25px;
+            font-weight: bold; box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* === UI FLOTANTE SOBRE LA CÁMARA === */
+        #ui-ar {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            height: 180px; /* Espacio abajo para controles */
+            background: linear-gradient(to top, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 100%);
+            display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+            padding-bottom: 30px; box-sizing: border-box;
+            z-index: 100; pointer-events: none; /* Dejar pasar clics a la escena 3D si fuera necesario */
+        }
+        #ui-ar button { pointer-events: auto; } /* Reactivar clics solo en el botón */
+
+        /* Notificación de "Reproduciendo" */
+        #notificacion-audio {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px 20px; border-radius: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: flex; align-items: center; gap: 10px;
+            color: #d6336c; font-weight: bold; font-size: 0.9rem;
+            opacity: 0; transition: opacity 0.5s; pointer-events: none;
+        }
+        .burbuja-audio {
+            width: 10px; height: 10px; background: #ff758c; border-radius: 50%;
+            animation: palpitar 1s infinite;
+        }
+        @keyframes palpitar { 0% {transform: scale(1);} 50% {transform: scale(1.5);} 100% {transform: scale(1);} }
+
+        /* Video Final */
+        .video-container {
+            width: 90%; max-width: 400px;
+            border-radius: 20px; overflow: hidden;
+            border: 5px solid white;
+            box-shadow: 0 10px 30px rgba(255, 117, 140, 0.4);
+            background: black;
+        }
+        video { width: 100%; display: block; }
+
+    </style>
+</head>
+<body>
+
+    <div id="pantalla-inicio" class="pantalla">
+        <div style="font-size: 4rem; margin-bottom: 10px;">💌</div>
+        <h1>Hola, mi Anel</h1>
+        <p>Mi amor, he preparado una pequeña búsqueda del tesoro mágica para ti.<br><br>
+           Busca las <strong>4 figuras navideñas</strong> en el cuarto para revelar el código de mi corazón.</p>
+        <button class="btn-lindo" onclick="iniciarExperiencia()">¡Empezar Aventura! ❤️</button>
+    </div>
+
+    <div id="notificacion-audio">
+        <div class="burbuja-audio"></div>
+        <span>Nota de voz para ti...</span>
+    </div>
+
+    <div id="ui-ar" class="oculto">
+        <p style="margin-bottom: 10px; color: #d6336c; font-weight: bold; font-size: 0.9rem; text-shadow: 0 0 5px white;">
+            👇 Cuando tengas los 4 números 👇
+        </p>
+        <button class="btn-lindo" onclick="abrirCandado()">🔐 Ingresar Código</button>
+    </div>
+
+    <div id="pantalla-candado" class="pantalla oculto">
+        <h2 style="color: #d6336c; font-family: 'Great Vibes'; font-size: 2.5rem;">La Clave de mi Amor</h2>
+        <p style="margin-bottom: 10px;">Ingresa los números que encontraste:</p>
+        
+        <input type="tel" id="input-codigo" class="codigo-input" placeholder="0000" maxlength="4">
+        
+        <button class="btn-lindo" onclick="verificarCodigo()">Abrir Regalo 🎁</button>
+        
+        <p id="error-msg" style="color: #ff4757; margin-top: 20px; display: none; background: #ffe0e3; padding: 10px; border-radius: 10px;">
+            ¡Ups! Ese no es, mi princesa. Intenta otra vez ❤️
+        </p>
+        <button onclick="volverAR()" style="background: none; border: none; color: #999; margin-top: 20px; text-decoration: underline; padding: 10px;">
+            🔙 Volver a buscar pistas
+        </button>
+    </div>
+
+    <div id="pantalla-premio" class="pantalla oculto" style="background: #fff5f7;">
+        <h1>¡Feliz Navidad!</h1>
+        <p style="margin-bottom: 15px;">Te amo con todo mi corazón.</p>
+        
+        <div class="video-container">
+            <video id="video-final" controls playsinline>
+                <source src="./video_final.mp4" type="video/mp4">
+            </video>
+        </div>
+        <p style="margin-top: 20px; font-size: 0.9rem;">(Dale play al video, mi vida ▶️)</p>
+    </div>
+
+    <a-scene mindar-image="imageTargetSrc: ./targets.mind; filterMinCF:0.0001; filterBeta: 0.001;" 
+             color-space="sRGB" 
+             renderer="colorManagement: true, physicallyCorrectLights" 
+             vr-mode-ui="enabled: false" 
+             device-orientation-permission-ui="enabled: false">
+        
+        <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+        <a-mixin id="latido" animation="property: scale; to: 1.1 1.1 1; dir: alternate; dur: 1000; loop: true"></a-mixin>
+
+        <a-entity mindar-image-target="targetIndex: 0" class="target-entity" data-audio="audio0">
+            <a-circle color="#ff758c" radius="0.5" opacity="0.9" mixin="latido"></a-circle>
+            <a-ring color="white" radius-inner="0.45" radius-outer="0.5" mixin="latido"></a-ring>
+            <a-text value="2" color="white" align="center" width="10" position="0 0 0.1" font="kelsonsans"></a-text>
+            <a-text value="Pista 1" color="white" align="center" width="3" position="0 -0.7 0"></a-text>
+        </a-entity>
+
+        <a-entity mindar-image-target="targetIndex: 1" class="target-entity" data-audio="audio1">
+            <a-circle color="#ff758c" radius="0.5" opacity="0.9" mixin="latido"></a-circle>
+            <a-ring color="white" radius-inner="0.45" radius-outer="0.5" mixin="latido"></a-ring>
+            <a-text value="0" color="white" align="center" width="10" position="0 0 0.1" font="kelsonsans"></a-text>
+            <a-text value="Pista 2" color="white" align="center" width="3" position="0 -0.7 0"></a-text>
+        </a-entity>
+
+        <a-entity mindar-image-target="targetIndex: 2" class="target-entity" data-audio="audio2">
+            <a-circle color="#ff758c" radius="0.5" opacity="0.9" mixin="latido"></a-circle>
+            <a-ring color="white" radius-inner="0.45" radius-outer="0.5" mixin="latido"></a-ring>
+            <a-text value="2" color="white" align="center" width="10" position="0 0 0.1" font="kelsonsans"></a-text>
+            <a-text value="Pista 3" color="white" align="center" width="3" position="0 -0.7 0"></a-text>
+        </a-entity>
+
+        <a-entity mindar-image-target="targetIndex: 3" class="target-entity" data-audio="audio3">
+            <a-circle color="#ff758c" radius="0.5" opacity="0.9" mixin="latido"></a-circle>
+            <a-ring color="white" radius-inner="0.45" radius-outer="0.5" mixin="latido"></a-ring>
+            <a-text value="4" color="white" align="center" width="10" position="0 0 0.1" font="kelsonsans"></a-text>
+            <a-text value="Ultima Pista!" color="white" align="center" width="3" position="0 -0.7 0"></a-text>
+        </a-entity>
+
+    </a-scene>
+
+    <audio id="audio0" src="./audio0.mp3"></audio>
+    <audio id="audio1" src="./audio1.mp3"></audio>
+    <audio id="audio2" src="./audio2.mp3"></audio>
+    <audio id="audio3" src="./audio3.mp3"></audio>
+
+    <script>
+        // --- CONFIGURACIÓN ---
+        const CLAVE = "2024"; // ¡Tu código aquí!
+        
+        // Elementos del DOM
+        const inicio = document.getElementById('pantalla-inicio');
+        const uiAr = document.getElementById('ui-ar');
+        const candado = document.getElementById('pantalla-candado');
+        const premio = document.getElementById('pantalla-premio');
+        const notificacion = document.getElementById('notificacion-audio');
+        const video = document.getElementById('video-final');
+
+        // 1. INICIAR (Permiso audio)
+        function iniciarExperiencia() {
+            inicio.style.opacity = '0'; // Efecto fade-out
+            setTimeout(() => {
+                inicio.classList.add('oculto');
+                uiAr.classList.remove('oculto');
+                
+                // Hack para desbloquear audio en iPhone/Android
+                const audios = document.querySelectorAll('audio');
+                audios.forEach(a => {
+                    a.play().then(() => a.pause()).catch(() => {});
+                });
+            }, 500);
+        }
+
+        // 2. MOSTRAR PANTALLA DE CÓDIGO
+        function abrirCandado() {
+            uiAr.classList.add('oculto');
+            notificacion.style.opacity = '0'; // Ocultar notificacion
+            candado.classList.remove('oculto');
+        }
+
+        function volverAR() {
+            candado.classList.add('oculto');
+            uiAr.classList.remove('oculto');
+            document.getElementById('error-msg').style.display = 'none';
+        }
+
+        // 3. DETECCIÓN AR Y AUDIOS
+        const targets = document.querySelectorAll('.target-entity');
+        targets.forEach(target => {
+            target.addEventListener("targetFound", event => {
+                const audioId = target.getAttribute('data-audio');
+                const audio = document.getElementById(audioId);
+                
+                // Reproducir Audio
+                if(audio) audio.play();
+                
+                // Mostrar Notificación Visual "Nota de voz..."
+                notificacion.style.opacity = '1';
+            });
+
+            target.addEventListener("targetLost", event => {
+                const audioId = target.getAttribute('data-audio');
+                const audio = document.getElementById(audioId);
+                
+                // Pausar
+                if(audio) {
+                    audio.pause();
+                    audio.currentTime = 0;
+                }
+                // Ocultar Notificación
+                notificacion.style.opacity = '0';
+            });
+        });
+
+        // 4. VERIFICAR CÓDIGO
+        function verificarCodigo() {
+            const input = document.getElementById('input-codigo').value;
+            if(input === CLAVE) {
+                // Éxito
+                candado.classList.add('oculto');
+                premio.classList.remove('oculto');
+                
+                // Confeti
+                lanzarConfeti();
+                
+                // Reproducir Video
+                video.play();
+                
+                // Apagar cámara (ahorra batería)
+                const scene = document.querySelector('a-scene');
+                if(scene) scene.parentNode.removeChild(scene);
+                
+            } else {
+                // Error
+                const errorMsg = document.getElementById('error-msg');
+                errorMsg.style.display = 'block';
+                // Vibrar celular (si soporta)
+                if(navigator.vibrate) navigator.vibrate(200);
+            }
+        }
+
+        function lanzarConfeti() {
+            var duration = 3 * 1000;
+            var end = Date.now() + duration;
+            var colors = ['#ff758c', '#ffffff', '#ffeb3b'];
+
+            (function frame() {
+                confetti({
+                    particleCount: 5, angle: 60, spread: 55, origin: { x: 0 },
+                    colors: colors, shapes: ['heart']
+                });
+                confetti({
+                    particleCount: 5, angle: 120, spread: 55, origin: { x: 1 },
+                    colors: colors, shapes: ['heart']
+                });
+
+                if (Date.now() < end) { requestAnimationFrame(frame); }
+            }());
+        }
+    </script>
+</body>
+</html>
